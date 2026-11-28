@@ -44,8 +44,8 @@ jobs:
           export HOSTCC=gcc
           export HOSTCXX=g++
           make O=out whyred_defconfig
-          make O=out -j$(nproc) CC=$GITHUB_WORKSPACE/clang/bin/clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- HOSTCC=gcc HOSTCXX=g++
-
+          make O=out -j$(nproc) CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- HOSTCC=gcc HOSTCXX=g++
+        
       - name: Upload Image
         uses: actions/upload-artifact@v4
         with:
