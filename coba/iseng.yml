@@ -1,0 +1,49 @@
+name: Build Whyred KSU
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y git make python3 bc bison flex libssl-dev libelf-dev
+
+      - name: Clone Clang
+        run: |
+          git clone --depth=1 https://github.com/kdrag0n/proton-clang.git clang
+
+      - name: Setup KernelSU Fork
+        run: |
+          git clone https://github.com/backslashxx/KernelSU.git kernelsu
+          cd kernelsu
+          git checkout main
+          cd ../
+          # Masukkan driver KSU ke kernel
+          bash kernelsu/kernel/setup.sh
+
+      - name: Apply Daily + Game Config
+        run: |
+          echo "CONFIG_TCP_CONG_BBR=y" >> arch/arm64/configs/whyred_defconfig
+          echo "CONFIG_DEFAULT_BBR=y" >> arch/arm64/configs/whyred_defconfig
+          echo "CONFIG_DEFAULT_TCP_CONG=\"bbr\"" >> arch/arm64/configs/whyred_defconfig
+          echo "CONFIG_WIREGUARD=y" >> arch/arm64/configs/whyred_defconfig
+
+      - name: Build Kernel
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export PATH=$GITHUB_WORKSPACE/clang/bin:$PATH
+          make O=out whyred_defconfig
+          make O=out -j$(nproc) CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+
+      - name: Upload Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: whyred-Image-KSU
+          path: out/arch/arm64/boot/Image.gz-dtb
