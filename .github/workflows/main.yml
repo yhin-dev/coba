@@ -32,6 +32,12 @@ jobs:
           echo "CONFIG_KALLSYMS_ALL=y" >> arch/arm64/configs/whyred_defconfig
           echo "CONFIG_KPROBES=y" >> arch/arm64/configs/whyred_defconfig
 
+      - name: Patch compat_uptr_t
+        run: |
+          cd kernel
+          grep -q "linux/compat.h" include/linux/filter.h || sed -i '1i #include <linux/compat.h>' include/linux/filter.h
+          grep -n "compat.h" include/linux/filter.h | head -5
+
       - name: Build Kernel
         run: |
           cd kernel
