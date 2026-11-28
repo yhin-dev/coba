@@ -20,12 +20,9 @@ jobs:
 
       - name: Setup KernelSU Fork
         run: |
-          git clone https://github.com/backslashxx/KernelSU.git kernelsu
-          cd kernelsu
-          git checkout main
-          cd ../
-          # Masukkan driver KSU ke kernel
-          bash kernelsu/kernel/setup.sh
+          git clone -b non-GKI https://github.com/itsshashanksp/KernelSU.git kernelsu
+          ls kernelsu
+          bash kernelsu/setup.sh
 
       - name: Apply Daily + Game Config
         run: |
